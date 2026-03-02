@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - 8-dars: Loyihalar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #ffffff; overflow: hidden; }
+        .font-mono { font-family: 'Fira Code', monospace; }
+        .text-pdp-cyan { color: #00D1D1; }
+        .bg-pdp-cyan { background-color: #00D1D1; }
+        .text-pdp-dark { color: #0F172A; }
+        .bg-pdp-dark { background-color: #0F172A; }
+
+        .slider-window { width: 100%; height: calc(100vh - 80px); position: relative; overflow: hidden; }
+        .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .slide { min-width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; box-sizing: border-box; text-align: center; overflow-y: auto; }
+
+        .pdp-logo-fixed { position: fixed; top: 15px; left: 24px; z-index: 100; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+        .pdp-logo-circle { width: 45px; height: 45px; background: #00D1D1; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .pdp-logo-icon { width: 28px; height: 14px; background: #0F172A; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+        .pdp-logo-text { display: flex; flex-direction: column; line-height: 0.9; }
+
+        /* Telegram UI */
+        .tg-frame { background: #17212b; border-radius: 20px; border: 8px solid #242f3d; width: 300px; position: relative; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3); font-family: sans-serif; }
+        .tg-header { background: #242f3d; padding: 10px; display: flex; align-items: center; gap: 8px; color: white; font-size: 14px; font-weight: bold; }
+        .tg-body { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; background-color: #0e1621; overflow-y: auto; text-align: left; }
+        .msg { background: #182533; color: white; padding: 8px 12px; border-radius: 14px; border-bottom-left-radius: 4px; max-width: 85%; font-size: 12px; align-self: flex-start; line-height: 1.4; position: relative;}
+        .msg-out { background: #2b5278; align-self: flex-end; border-radius: 14px; border-bottom-right-radius: 4px; }
+        .tg-keyboard { display: grid; gap: 6px; margin-top: 4px; }
+        .tg-btn { background: #202b36; color: #5bc0eb; text-align: center; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .tg-btn:hover { background: #2a3947; }
+
+        /* Code Block Styling */
+        .code-container { background: #1e1e1e; border-radius: 12px; padding: 1rem; width: 100%; text-align: left; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid #333; }
+        .code-header { position: absolute; top: 0; left: 0; right: 0; padding: 8px 16px; background: #2d2d2d; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+        .code-header-left { display: flex; gap: 6px; align-items: center; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .copy-btn { color: #888; cursor: pointer; transition: all 0.2s; font-size: 14px; padding: 4px; }
+        .copy-btn:hover { color: #00D1D1; }
+
+        /* Syntax colors */
+        pre { color: #abb2bf; }
+        .c-kw { color: #c678dd; } /* keyword */
+        .c-fn { color: #61afef; } /* function */
+        .c-st { color: #98c379; } /* string */
+        .c-cm { color: #5c6370; font-style: italic; } /* comment */
+        .c-vr { color: #e06c75; } /* variable/param */
+        .c-nu { color: #d19a66; } /* number/const */
+        .c-op { color: #56b6c2; } /* operator/special */
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #00D1D1; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar { width: 8px; }
+
+        .highlight-box { background: rgba(0, 209, 209, 0.1); border-left: 3px solid #00D1D1; padding: 2px 8px; border-radius: 0 4px 4px 0; margin-left: -8px;}
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <div class="pdp-logo-fixed">
+        <div class="pdp-logo-circle"><div class="pdp-logo-icon"><span class="text-[8px] text-[#00D1D1] font-bold mt-[-2px] ml-[-1px]">&gt;_</span></div></div>
+        <div class="pdp-logo-text"><span class="text-pdp-dark font-black text-xl tracking-tighter">PDP</span><span class="text-pdp-cyan font-bold text-sm tracking-tight">Junior</span></div>
+    </div>
+
+    <header class="h-[80px] w-full flex items-center justify-end px-6 md:px-12 bg-white z-50 shrink-0 border-b border-gray-100">
+        <div class="flex gap-4 items-center">
+            <button id="btn-prev" class="w-10 h-10 rounded-full border border-gray-200 text-gray-400 hover:border-pdp-cyan hover:text-pdp-cyan flex items-center justify-center transition-all"><i class="fas fa-chevron-left"></i></button>
+            <span id="slide-counter" class="text-sm font-bold text-gray-400 min-w-[70px] text-center">1 / 10</span>
+            <button id="btn-next" class="w-10 h-10 rounded-full bg-pdp-cyan text-white shadow-lg flex items-center justify-center transition-all active:scale-90"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </header>
+
+    <main class="slider-window" id="touchArea">
+        <div class="slides-wrapper" id="slidesWrapper">
+
+            <!-- Slide 1: Title -->
+            <div class="slide bg-slate-50">
+                <div class="relative">
+                    <div class="absolute -top-12 -left-12 w-24 h-24 bg-cyan-200 rounded-full blur-2xl opacity-50"></div>
+                    <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-blue-200 rounded-full blur-2xl opacity-50"></div>
+                    <div class="relative z-10 bg-white p-12 rounded-[2rem] shadow-2xl border-t-8 border-pdp-cyan">
+                        <span class="px-5 py-2 bg-pdp-cyan text-white rounded-full text-sm font-bold uppercase tracking-widest mb-6 inline-block shadow-md">Dars 8</span>
+                        <h1 class="text-6xl md:text-8xl font-black text-pdp-dark leading-tight mb-4">Loyihalar</h1>
+                        <p class="text-xl text-gray-500 font-medium max-w-2xl mx-auto">Oldingi darslarda o'rganilgan bilimlarni amaliyotda mustahkamlash.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Project 1 Intro -->
+            <div class="slide">
+                <div class="max-w-4xl text-center">
+                    <div class="inline-block p-6 bg-blue-50 rounded-[2rem] mb-6 shadow-inner">
+                        <i class="fab fa-telegram-plane text-6xl text-blue-500"></i>
+                    </div>
+                    <span class="text-pdp-cyan font-bold tracking-widest uppercase text-sm">1-Loyiha</span>
+                    <h2 class="text-4xl md:text-5xl font-black text-pdp-dark mt-2 mb-6">Telegram User Link bot</h2>
+                    <p class="text-2xl text-gray-600 leading-relaxed max-w-2xl mx-auto">
+                        Foydalanuvchi yuborgan username asosida, uning <b>Telegram profiliga to'g'ridan-to'g'ri o'tuvchi link</b> yaratib beruvchi bot.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 3: Project 1 Code -->
+            <div class="slide bg-slate-900">
+                <h2 class="text-3xl font-bold text-pdp-cyan mb-8">Telegram Link Bot: Asosiy kod</h2>
+
+                <div class="code-container pt-12 max-w-3xl mx-auto">
+                    <div class="code-header">
+                        <div class="code-header-left">
+                            <div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div><div class="dot bg-green-500"></div>
+                            <span class="text-[11px] text-gray-400 font-mono ml-2">handlers/link.py</span>
+                        </div>
+                        <div class="copy-btn"><i class="fas fa-copy"></i></div>
+                    </div>
+                    <pre class="font-mono text-sm md:text-base leading-relaxed">
+<span class="c-op">@</span><span class="c-vr">dp</span>.<span class="c-fn">message</span>()
+<span class="c-kw">async def</span> <span class="c-fn">menu_handler</span>(<span class="c-vr">message</span>: types.Message):
+    <span class="c-cm"># Foydalanuvchi yozgan xabarni linkka aylantiramiz</span>
+    <span class="c-kw">await</span> <span class="c-vr">message</span>.<span class="c-fn">answer</span>(<span class="c-vr">text</span><span class="c-op">=</span><span class="c-st">f"https://t.me/</span><span class="c-op">{</span><span class="c-vr">message</span>.<span class="c-vr">text</span><span class="c-op">}</span><span class="c-st">"</span>)</pre>
+                </div>
+                <div class="mt-8 flex items-center gap-4 bg-slate-800 p-4 rounded-xl border border-slate-700">
+                    <i class="fas fa-info-circle text-blue-400 text-xl"></i>
+                    <p class="text-gray-300 text-sm text-left">Foydalanuvchi <code class="text-yellow-400 bg-black/30 px-2 py-0.5 rounded">pdp_junior</code> deb yozsa, bot <code class="text-green-400 bg-black/30 px-2 py-0.5 rounded">https://t.me/pdp_junior</code> deb qaytaradi.</p>
+                </div>
+            </div>
+
+            <!-- Slide 4: Project 2 Intro -->
+            <div class="slide bg-slate-50">
+                <div class="max-w-4xl text-center">
+                    <div class="inline-block p-6 bg-green-100 rounded-[2rem] mb-6 shadow-inner">
+                        <i class="fas fa-money-bill-wave text-6xl text-green-600"></i>
+                    </div>
+                    <span class="text-green-500 font-bold tracking-widest uppercase text-sm">2-Loyiha</span>
+                    <h2 class="text-4xl md:text-5xl font-black text-pdp-dark mt-2 mb-6">Dollar Kurs bot</h2>
+                    <p class="text-xl text-gray-600 leading-relaxed max-w-2xl mx-auto mb-8">
+                        Real vaqtdagi valyuta kurslarini bilib beruvchi bot. Buning uchun biz tashqi API — <b>Exchange Rate-API</b> xizmatidan foydalanamiz.
+                    </p>
+
+                    <div class="flex flex-col md:flex-row gap-6 justify-center mt-4">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 flex-1">
+                            <i class="fas fa-globe text-3xl text-pdp-cyan mb-3"></i>
+                            <h3 class="font-bold text-lg mb-2">1. Ro'yxatdan o'tish</h3>
+                            <p class="text-sm text-gray-500"><a href="https://www.exchangerate-api.com/" target="_blank" class="text-pdp-cyan underline hover:text-blue-600 font-bold transition-colors">exchangerate-api.com</a> saytida ro'yxatdan o'tib, maxsus API Key olinadi.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 flex-1">
+                            <i class="fas fa-key text-3xl text-yellow-500 mb-3"></i>
+                            <h3 class="font-bold text-lg mb-2">2. API Key</h3>
+                            <p class="text-sm text-gray-500 text-left font-mono break-all bg-gray-50 p-2 rounded border">88fbb07fc673850d9416f2f1</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Project 2 Code -->
+            <div class="slide bg-slate-900">
+                <h2 class="text-3xl font-bold text-green-400 mb-8">API orqali kursni olish (Python)</h2>
+
+                <div class="code-container pt-12 max-w-4xl mx-auto text-left">
+                    <div class="code-header">
+                        <div class="code-header-left">
+                            <div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div><div class="dot bg-green-500"></div>
+                            <span class="text-[11px] text-gray-400 font-mono ml-2">api_test.py</span>
+                        </div>
+                        <div class="copy-btn"><i class="fas fa-copy"></i></div>
+                    </div>
+                    <pre class="font-mono text-sm leading-relaxed">
+<span class="c-kw">import</span> requests
+
+<span class="c-vr">API_KEY</span> <span class="c-op">=</span> <span class="c-st">"88fbb07fc673850d9416f2f1"</span>
+<span class="c-vr">currency</span> <span class="c-op">=</span> <span class="c-st">'USD'</span>
+
+<span class="c-cm"># API manzilini shakllantirish (USD dan UZS ga)</span>
+<span class="c-vr">url</span> <span class="c-op">=</span> <span class="c-st">f"https://v6.exchangerate-api.com/v6/</span><span class="c-op">{</span><span class="c-vr">API_KEY</span><span class="c-op">}</span><span class="c-st">/pair/</span><span class="c-op">{</span><span class="c-vr">currency</span><span class="c-op">}</span><span class="c-st">/UZS"</span>
+
+<span class="c-cm"># So'rov yuborish va javobni kutish</span>
+<span class="c-vr">response</span> <span class="c-op">=</span> requests.<span class="c-fn">get</span>(<span class="c-vr">url</span>)
+
+<span class="c-cm"># Javobni JSON (lug'at) formatiga o'tkazish</span>
+<span class="c-vr">json_data</span> <span class="c-op">=</span> <span class="c-vr">response</span>.<span class="c-fn">json</span>()
+
+<span class="c-cm"># Faqatgina 'conversion_rate' (kurs) qismini ajratib olish</span>
+<span class="c-vr">kurs</span> <span class="c-op">=</span> <span class="c-vr">json_data</span>[<span class="c-st">'conversion_rate'</span>]
+
+<span class="c-fn">print</span>(<span class="c-vr">kurs</span>)</pre>
+                </div>
+            </div>
+
+            <!-- Slide 6: Project 3 Intro -->
+            <div class="slide">
+                <div class="max-w-4xl text-center">
+                    <div class="inline-block p-6 bg-purple-100 rounded-[2rem] mb-6 shadow-inner">
+                        <i class="fas fa-qrcode text-6xl text-purple-600"></i>
+                    </div>
+                    <span class="text-purple-500 font-bold tracking-widest uppercase text-sm">3-Loyiha</span>
+                    <h2 class="text-4xl md:text-5xl font-black text-pdp-dark mt-2 mb-6">QR Code bot</h2>
+                    <p class="text-2xl text-gray-600 leading-relaxed max-w-2xl mx-auto">
+                        Foydalanuvchi ixtiyoriy matn yoki link yuboradi, bot esa uni qulay <b>QR Code rasm</b> ko'rinishiga keltirib beradi.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 7: Project 3 Code Deep Dive -->
+            <div class="slide bg-slate-900">
+                <h2 class="text-2xl font-bold text-purple-400 mb-6">QR Code yaratish algoritmi tahlili</h2>
+
+                <div class="code-container pt-12 max-w-[900px] w-full mx-auto text-left custom-scroll overflow-y-auto max-h-[70vh]">
+                    <div class="code-header">
+                        <div class="code-header-left">
+                            <div class="dot bg-purple-500"></div><span class="text-[11px] text-gray-400 font-mono ml-2">handlers/qr_handler.py</span>
+                        </div>
+                        <div class="copy-btn"><i class="fas fa-copy"></i></div>
+                    </div>
+                    <pre class="font-mono text-[13px] md:text-sm leading-relaxed">
+<span class="c-op">@</span><span class="c-vr">dp</span>.<span class="c-fn">message</span>()
+<span class="c-kw">async def</span> <span class="c-fn">menu_handler_qr</span>(<span class="c-vr">message</span>: types.Message):
+
+<div class="highlight-box">    <span class="c-cm"># Versiyasi, o'lchami va chegara qalinligini belgilash</span>
+    <span class="c-vr">qr</span> <span class="c-op">=</span> qrcode.<span class="c-fn">QRCode</span>(<span class="c-vr">version</span><span class="c-op">=</span><span class="c-nu">1</span>, <span class="c-vr">box_size</span><span class="c-op">=</span><span class="c-nu">10</span>, <span class="c-vr">border</span><span class="c-op">=</span><span class="c-nu">4</span>)</div>
+<div class="highlight-box mt-2">    <span class="c-cm"># Foydalanuvchidan link/matn qabul qilib, uni QR ga qo'shish</span>
+    <span class="c-vr">qr</span>.<span class="c-fn">add_data</span>(<span class="c-vr">message</span>.<span class="c-vr">text</span>)</div>
+    <span class="c-vr">qr</span>.<span class="c-fn">make</span>(<span class="c-vr">fit</span><span class="c-op">=</span><span class="c-nu">True</span>)
+
+    <span class="c-vr">image</span> <span class="c-op">=</span> <span class="c-vr">qr</span>.<span class="c-fn">make_image</span>(<span class="c-vr">fill_color</span><span class="c-op">=</span><span class="c-st">"black"</span>, <span class="c-vr">back_color</span><span class="c-op">=</span><span class="c-st">"white"</span>)
+
+<div class="highlight-box mt-2">    <span class="c-cm"># Rasmni vaqtincha xotirada (RAM) saqlovchi bufer ochish</span>
+    <span class="c-vr">buffer</span> <span class="c-op">=</span> <span class="c-fn">BytesIO</span>()</div>
+    <span class="c-vr">image</span>.<span class="c-fn">save</span>(<span class="c-vr">buffer</span>, <span class="c-st">"PNG"</span>)
+
+<div class="highlight-box mt-2">    <span class="c-cm"># Faylni boshidan o'qish uchun kursor ni 0-pozitsiyaga qaytarish</span>
+    <span class="c-vr">buffer</span>.<span class="c-fn">seek</span>(<span class="c-nu">0</span>)</div>
+
+    <span class="c-cm"># Telegramga yuborish uchun tayyor fayl obyektini yaratish</span>
+    <span class="c-vr">input_file</span> <span class="c-op">=</span> <span class="c-fn">BufferedInputFile</span>(<span class="c-vr">buffer</span>.<span class="c-fn">getvalue</span>(), <span class="c-vr">filename</span><span class="c-op">=</span><span class="c-st">"qr_code.png"</span>)
+
+    <span class="c-cm"># Tayyor rasmni foydalanuvchiga yuborish</span>
+    <span class="c-kw">await</span> <span class="c-vr">message</span>.<span class="c-fn">answer_photo</span>(<span class="c-vr">photo</span><span class="c-op">=</span><span class="c-vr">input_file</span>)</pre>
+                </div>
+            </div>
+
+            <!-- Slide 8: Homework -->
+            <div class="slide bg-slate-50">
+                <span class="px-4 py-1 bg-orange-100 text-orange-600 rounded-full text-xs font-bold border border-orange-200 uppercase tracking-widest mb-4"><i class="fas fa-home mr-1"></i> Homework</span>
+                <h2 class="text-4xl md:text-5xl font-black text-pdp-dark mb-10">"Havas" HR Botini yakunlash</h2>
+
+                <div class="flex flex-col md:flex-row gap-8 items-center max-w-6xl w-full justify-center">
+
+                    <div class="text-left space-y-4 max-w-lg">
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-orange-400 mb-4">
+                            <p class="text-gray-600 text-sm leading-relaxed">Oldingi darsda boshlagan "Havas" kompaniyasi HR botini to'liq tugatamiz. Bot papkalarga ajratilgan hamda qulay menyularga ega bo'lishi kerak.</p>
+                        </div>
+
+                        <div class="p-4 bg-white rounded-xl border border-gray-100 shadow-sm flex gap-4 items-center">
+                            <div class="w-10 h-10 bg-orange-50 text-orange-500 rounded-full flex items-center justify-center shrink-0 text-lg"><i class="fas fa-layer-group"></i></div>
+                            <div>
+                                <h3 class="font-bold text-gray-800 text-sm">1. Router arxitekturasi</h3>
+                                <p class="text-gray-500 text-xs mt-1"><b>handler</b> papkasida <code class="bg-gray-100 text-red-500 px-1 rounded">start.py</code>, <code class="bg-gray-100 text-red-500 px-1 rounded">help.py</code> yarating va <code class="bg-gray-100 text-yellow-600 px-1 rounded">__init__.py</code> da ulang.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-white rounded-xl border border-gray-100 shadow-sm flex gap-4 items-center">
+                            <div class="w-10 h-10 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center shrink-0 text-lg"><i class="fas fa-keyboard"></i></div>
+                            <div>
+                                <h3 class="font-bold text-gray-800 text-sm">2. Keyboards (Tugmalar)</h3>
+                                <p class="text-gray-500 text-xs mt-1"><b>keyboard</b> papkasida Reply tugmalar yarating ("О нас", "Contacts").</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-white rounded-xl border border-gray-100 shadow-sm flex gap-4 items-center">
+                            <div class="w-10 h-10 bg-green-50 text-green-500 rounded-full flex items-center justify-center shrink-0 text-lg"><i class="fas fa-play"></i></div>
+                            <div>
+                                <h3 class="font-bold text-gray-800 text-sm">3. Botni ishga tushirish</h3>
+                                <p class="text-gray-500 text-xs mt-1"><b>main.py</b> da barchasini jamlab, <code class="bg-gray-100 px-1 rounded">drop_pending_updates=True</code> qilib ishga tushiring.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Telegram Mockup Havas -->
+                    <div class="tg-frame shrink-0">
+                        <div class="tg-header" style="background: #1d5b3d;">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-[10px] text-green-800"><i class="fas fa-leaf"></i></div>
+                                <span>@HAVAS_Jbot</span>
+                            </div>
+                        </div>
+                        <div class="tg-body" style="background: #f4f4f4;">
+                            <div class="bg-white p-2 rounded-lg shadow-sm mb-2 text-center">
+                                <span class="text-green-800 font-black text-xl tracking-wider">HAVAS</span>
+                            </div>
+                            <div class="msg bg-white text-black shadow-sm" style="max-width: 95%;">
+                                <b>Xush kelibsiz, men HR-bot Havas!</b><br><br>
+                                Men sizga kompaniya haqida gapirib beraman va vakansiyalarni topishga yordam beraman.
+                            </div>
+
+                            <!-- Bottom Keyboard Mockup -->
+                            <div class="mt-auto pt-2 grid grid-cols-2 gap-2 pb-1">
+                                <div class="bg-gray-300 text-black text-[11px] font-bold p-2 rounded text-center border-b-2 border-gray-400">О нас</div>
+                                <div class="bg-gray-300 text-black text-[11px] font-bold p-2 rounded text-center border-b-2 border-gray-400">Contacts</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Slide 9: Final -->
+            <div class="slide">
+                <div class="w-32 h-32 bg-pdp-cyan rounded-full flex items-center justify-center mb-8 shadow-2xl">
+                    <i class="fas fa-flag-checkered text-5xl text-white"></i>
+                </div>
+                <h1 class="text-5xl md:text-6xl font-black text-pdp-dark mb-4 uppercase">Mavzu tugadi</h1>
+                <p class="text-2xl text-gray-500 max-w-lg mb-8 font-medium">Barchangizga omad! Savollaringiz bormi?</p>
+                <button id="btn-restart" class="bg-pdp-dark text-white px-10 py-4 rounded-full font-bold uppercase tracking-widest hover:bg-slate-800 transition-all flex items-center gap-3">
+                    <i class="fas fa-redo"></i> Boshiga qaytish
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Module yordamida global o'zgaruvchilarni himoyalash (IIFE)
+        (() => {
+            let currentSlide = 0;
+            const wrapper = document.getElementById('slidesWrapper');
+            const counter = document.getElementById('slide-counter');
+            const total = document.querySelectorAll('.slide').length;
+
+            function update() {
+                wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+                counter.innerText = `${currentSlide + 1} / ${total}`;
+            }
+
+            function nextSlide() { if(currentSlide < total - 1) { currentSlide++; update(); } }
+            function prevSlide() { if(currentSlide > 0) { currentSlide--; update(); } }
+
+            // Hodisalarni biriktirish
+            document.getElementById('btn-next').addEventListener('click', nextSlide);
+            document.getElementById('btn-prev').addEventListener('click', prevSlide);
+            document.getElementById('btn-restart').addEventListener('click', () => { currentSlide = 0; update(); });
+
+            // Zamonaviy Clipboard API yordamida nusxa olish
+            async function copyCode(event) {
+                const btn = event.currentTarget;
+                const container = btn.closest('.code-container');
+                const pre = container.querySelector('pre');
+
+                // Faqat kod matnini olamiz (HTML teglarni olib tashlaydi)
+                const text = pre.innerText;
+
+                try {
+                    await navigator.clipboard.writeText(text);
+
+                    const icon = btn.querySelector('i');
+                    icon.className = 'fas fa-check text-green-400';
+
+                    setTimeout(() => {
+                        icon.className = 'fas fa-copy';
+                    }, 2000);
+                } catch (err) {
+                    console.error('Nusxalashda xatolik:', err);
+                    // Agar xatolik bo'lsa eski usulga qaytish mumkun (fallback), lekin zamonaviy brauzerlarda bu ishlaydi
+                }
+            }
+
+            // Barcha copy tugmalariga hodisa qo'shish
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', copyCode);
+            });
+
+            // Klaviatura boshqaruvi
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                if(e.key === 'ArrowLeft') prevSlide();
+            });
+
+            // Sensor ekranlar (Mobile Swipe) boshqaruvi
+            let touchStartX = 0;
+            const touchArea = document.getElementById('touchArea');
+
+            touchArea.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, {passive: true});
+
+            touchArea.addEventListener('touchend', e => {
+                let touchEndX = e.changedTouches[0].screenX;
+                if (touchStartX - touchEndX > 50) nextSlide();
+                if (touchEndX - touchStartX > 50) prevSlide();
+            }, {passive: true});
+
+            // Dastlabki ishga tushirish
+            update();
+        })();
+    </script>
+</body>
+</html>
